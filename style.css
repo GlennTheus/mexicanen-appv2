@@ -1,0 +1,396 @@
+/* ===== Stap A: basis pagina-opmaak ===== */
+body {
+  margin: 0;
+  min-height: 100vh; /* fallback voor browsers zonder dvh-ondersteuning */
+  min-height: 100dvh; /* dynamic viewport height: houdt rekening met mobiele adresbalk */
+  box-sizing: border-box;
+  padding: 40px 0 20px; /* extra padding-top nu content niet meer gecentreerd is */
+  background-color: #1e1e2f; /* donkere achtergrond */
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+
+  /* horizontaal centreren, maar vanaf boven uitlijnen zodat alle content
+     (ook knoppen/meldingen onderaan) bereikbaar blijft via scrollen op mobiel */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+/* ===== Dobbelstenen met pips (stippen) — zo groot mogelijk ===== */
+#dobbelstenen {
+  display: flex;
+  gap: 30px;
+  perspective: 800px; /* nodig voor het 3D-tuimel effect */
+}
+
+.dobbel {
+  width: 140px;
+  height: 140px;
+  background-color: #f5f5dc; /* creme vlak */
+  border-radius: 16px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+
+  /* 3x3 grid voor de 9 mogelijke pip-posities */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 16px;
+  box-sizing: border-box;
+
+  transform-style: preserve-3d; /* zodat rotateX/rotateY echt 3D zijn */
+  touch-action: manipulation;   /* sneller reageren op tik, geen zoom-delay */
+}
+
+.pip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  align-self: center;
+  justify-self: center;
+  background-color: transparent; /* standaard onzichtbaar */
+  pointer-events: none; /* pips vangen geen tik op; tik gaat naar de dobbelsteen */
+}
+
+/* zichtbare stip (zwart, zoals echte dobbelsteen) */
+.pip.show {
+  background-color: #222;
+}
+
+/* ===== 3D-tuimel animatie =====
+   --rx en --ry worden per worp door JS gezet (veelvouden van 360deg,
+   zodat de dobbelsteen altijd weer plat eindigt op het eindresultaat). */
+@keyframes tuimel {
+  0%   { transform: rotateX(0deg) rotateY(0deg) scale(1); }
+  50%  { transform: rotateX(calc(var(--rx) / 2)) rotateY(calc(var(--ry) / 2)) scale(0.85); }
+  100% { transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1); }
+}
+
+.dobbel.tuimel {
+  animation: tuimel 0.6s ease-in-out;
+}
+
+/* ===== Klikbaar: zachte pulse/gloed om aan te geven "tik mij" ===== */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), 0 0 0 rgba(255, 213, 79, 0);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 18px rgba(255, 213, 79, 0.85);
+  }
+}
+
+.dobbel.klikbaar {
+  cursor: pointer;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* ===== Setup en instellingen ===== */
+#setupScherm, #spelScherm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#namenContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.spelerNaamInput {
+  padding: 6px;
+  border-radius: 6px;
+  border: none;
+}
+
+/* ===== Aantal spelers: grote - / + stepper ===== */
+#aantalSpelersStepper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#minSpelerKnop, #plusSpelerKnop {
+  width: 48px;
+  height: 48px;
+  font-size: 1.8rem;
+  font-weight: bold;
+  line-height: 1;
+  border: none;
+  border-radius: 8px;
+  background-color: #4caf50;
+  color: white;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#minSpelerKnop:disabled, #plusSpelerKnop:disabled {
+  background-color: #555;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#aantalSpelersWeergave {
+  font-size: 2.2rem;
+  font-weight: bold;
+  min-width: 1.6em;
+  text-align: center;
+}
+
+#instellingenScherm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  background-color: #2a2a40;
+  padding: 16px;
+  border-radius: 10px;
+  max-width: 320px;
+}
+
+/* ===== Spelscherm: één focus ===== */
+
+/* bovenaan: wiens beurt, groot en vet */
+#beurtInfo {
+  font-size: 1.6rem;
+  font-weight: bold;
+  text-align: center;
+  margin: 0;
+  pointer-events: none; /* puur tekst: mag geen tik onderscheppen */
+}
+
+/* container voor de bewaar-knop(pen): even breed als de dobbelsteen-rij */
+#houdOptiesContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 310px;       /* 140 + 140 + 30px gap = breedte dobbelstenen */
+  max-width: 90vw;
+}
+
+/* grote, tap-bare knop die een dobbelsteen-waarde bewaart */
+.bewaarKnop {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px;
+  background-color: #555; /* neutraal: UIT */
+  color: white;
+  cursor: pointer;
+}
+
+/* aangeklikt: accentkleur (oranje) = AAN */
+.bewaarKnop.aan {
+  background-color: #ff9800;
+  color: #1e1e2f;
+  font-weight: bold;
+}
+
+/* alleen de score van de speler die net gegooid heeft */
+#laatsteWorpInfo {
+  min-height: 1.4em;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #ffd54f;
+  text-align: center;
+  pointer-events: none; /* puur tekst: mag de Stop-knop eronder niet blokkeren */
+}
+
+#beurtKnoppen {
+  display: flex;
+  gap: 10px;
+  width: 310px;        /* even breed als de dobbelsteen-rij */
+  max-width: 90vw;
+  position: relative;
+  z-index: 10;         /* boven omliggende (tekst)elementen */
+}
+
+/* ===== Worp 31: inline blok, kies wie er drinkt ===== */
+#overlay31Blok {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background-color: #2a2a40;
+  padding: 12px 24px;
+  border-radius: 12px;
+  max-width: 90vw;
+  text-align: center;
+}
+
+#overlay31Knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* ===== Korte melding (Honderdmannetje/Mexicaantje): inline blok ===== */
+#meldingBlok {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background-color: #2a2a40;
+  padding: 12px 24px;
+  border-radius: 12px;
+}
+
+#meldingTekst {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* alle puur-tekst regels vangen geen tik op (knoppen eronder blijven werken) */
+#overlay31Tekst,
+#eindVerliezer,
+#eindSlokken,
+#eindMexicaantjes {
+  pointer-events: none;
+}
+
+/* ===== Ronde-einde: inline blok onder de dobbelstenen ===== */
+#eindBlok {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background-color: #2a2a40;
+  padding: 16px 24px;
+  border-radius: 12px;
+}
+
+#eindVerliezer {
+  font-size: 1.6rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+#eindSlokken {
+  font-size: 2.4rem;
+  font-weight: bold;
+  color: #ffd54f;
+  margin: 0;
+}
+
+#eindMexicaantjes {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+#eindKnoppen {
+  display: flex;
+  gap: 10px;
+}
+
+/* ===== Totaalscorebord: inline blok ===== */
+#scorebordBlok {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background-color: #2a2a40;
+  padding: 16px 24px;
+  border-radius: 12px;
+  max-width: 90vw;
+  text-align: center;
+}
+
+#totaalScorebord {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+/* kolomhoofden: icoon + kort label */
+#totaalScorebord th {
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  color: #cfcfcf;
+  border-bottom: 2px solid #444;
+}
+
+#totaalScorebord td {
+  padding: 8px 12px;
+  font-size: 1.2rem; /* grote, leesbare getallen (>18px) */
+  text-align: center;
+  border-bottom: 1px solid #3a3a55;
+}
+
+/* spelersnaam: eerste kolom, links uitgelijnd */
+#totaalScorebord td.speler-naam {
+  text-align: left;
+  font-weight: bold;
+}
+
+/* meeste slokken (verliest het meest): rode tint, heeft voorrang */
+#totaalScorebord tr.meeste-slokken td {
+  background-color: rgba(229, 57, 53, 0.35);
+}
+
+/* meeste Mexicanen: gouden tint */
+#totaalScorebord tr.meeste-mexicanen td {
+  background-color: rgba(255, 213, 79, 0.30);
+}
+
+/* ===== Knoppen ===== */
+#startSpelKnop, #stopKnop,
+#nieuweRondeKnop, #nieuwSpelKnop, #instellingenKnop, #instellingenSluitKnop,
+#scorebordKnop, #scorebordSluitKnop, #meldingOkKnop,
+#overlay31Knoppen button {
+  font-size: 1.2rem;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  background-color: #4caf50;
+  color: white;
+  cursor: pointer;
+}
+
+/* "Stop, volgende speler" is de enige losse actieknop: maak hem groot
+   en goed tap-baar op mobiel (volle breedte, ruim boven 48px hoog) */
+#stopKnop {
+  font-size: 1.4rem;
+  font-weight: bold;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 24px;
+  position: relative;
+  z-index: 10;
+  touch-action: manipulation; /* geen 300ms tap-delay / dubbeltik-zoom */
+}
+
+/* "Scorebord" is secundair: kleiner en neutraler */
+#scorebordKnop {
+  font-size: 0.95rem;
+  padding: 6px 16px;
+  background-color: #555;
+}
+
+/* ===== Fix: contextuele actie-panelen zweven bovenop en staan altijd in beeld =====
+   #overlay31Blok, #meldingBlok, #eindBlok en #scorebordBlok worden door
+   script.js op display:flex/none gezet, maar stonden in de gewone
+   documentflow onder de dobbelstenen. Op kleine schermen vielen ze daardoor
+   buiten beeld (leek alsof het spel vastliep). Nu altijd gecentreerd,
+   bovenop alles, met een gedimde achtergrond. */
+#overlay31Blok,
+#meldingBlok,
+#eindBlok,
+#scorebordBlok {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55);
+}

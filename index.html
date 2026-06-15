@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mexicanen</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+  </head>
+  <body>
+
+    <h1>Mexicanen</h1>
+
+    <!-- ===== Setup-scherm (aantal spelers + namen) ===== -->
+    <div id="setupScherm">
+      <label>Aantal spelers (2-8):</label>
+      <div id="aantalSpelersStepper">
+        <button id="minSpelerKnop" type="button" aria-label="Minder spelers">−</button>
+        <span id="aantalSpelersWeergave">2</span>
+        <button id="plusSpelerKnop" type="button" aria-label="Meer spelers">+</button>
+      </div>
+
+      <!-- naam-invoervelden, automatisch gegenereerd/bijgewerkt door JS -->
+      <div id="namenContainer"></div>
+
+      <button id="startSpelKnop">Start spel</button>
+
+      <!-- toegang tot instellingen + samenvatting -->
+      <button id="instellingenKnop" type="button">⚙️ Instellingen</button>
+    </div>
+
+    <!-- ===== Instellingenscherm (huisregels) ===== -->
+    <div id="instellingenScherm" style="display: none">
+      <h2>Instellingen / huisregels</h2>
+
+      <label>
+        Basisstraf (slokken):
+        <input type="number" id="instBasisStraf" min="0" />
+      </label>
+
+      <label>
+        Extra slokken per Mexicaantje:
+        <input type="number" id="instMexicaantjeBonus" min="0" />
+      </label>
+
+      <label>
+        <input type="checkbox" id="instLatenLiggen" />
+        Dobbelsteen laten liggen
+      </label>
+
+      <label>
+        <input type="checkbox" id="instHonderdmannetje" />
+        Honderdmannetje
+      </label>
+
+      <label>
+        <input type="checkbox" id="instMaxWorpenVastAan" />
+        Worpen per beurt vastzetten
+      </label>
+
+      <label>
+        Vast aantal worpen:
+        <input type="number" id="instMaxWorpenAantal" min="1" max="3" value="2" />
+      </label>
+
+      <button id="instellingenSluitKnop">Sluiten</button>
+    </div>
+
+    <!-- ===== Spelscherm: simpel, één focus ===== -->
+    <div id="spelScherm" style="display: none">
+      <!-- Bovenaan: wiens beurt, groot en vet -->
+      <h2 id="beurtInfo"></h2>
+
+      <!-- Midden: de dobbelstenen, zo groot mogelijk en klikbaar om opnieuw te gooien -->
+      <div id="dobbelstenen">
+        <div class="dobbel" id="dobbel1">
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+        </div>
+        <div class="dobbel" id="dobbel2">
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+        </div>
+      </div>
+
+      <!-- knop om een dobbelsteen te bewaren (alleen indien relevant) -->
+      <div id="houdOptiesContainer"></div>
+
+      <!-- alleen de score van de speler die net gegooid heeft -->
+      <p id="laatsteWorpInfo"></p>
+
+      <!-- Korte melding (bv. Honderdmannetje/Mexicaantje): inline, geen overlay -->
+      <div id="meldingBlok" style="display: none">
+        <p id="meldingTekst"></p>
+        <button id="meldingOkKnop">OK</button>
+      </div>
+
+      <!-- Worp 31: kies wie er drinkt — inline, geen overlay -->
+      <div id="overlay31Blok" style="display: none">
+        <p id="overlay31Tekst"></p>
+        <div id="overlay31Knoppen"></div>
+      </div>
+
+      <!-- Tikken op de dobbelstenen = gooien. Enige losse knop: Stop. -->
+      <div id="beurtKnoppen" style="display: none">
+        <button id="stopKnop">Stop, volgende speler</button>
+      </div>
+
+      <!-- Ronde-einde: inline blok onder de dobbelstenen, geen overlay -->
+      <div id="eindBlok" style="display: none">
+        <p id="eindVerliezer"></p>
+        <p id="eindSlokken"></p>
+        <p id="eindMexicaantjes" style="display: none"></p>
+        <div id="eindKnoppen">
+          <button id="nieuweRondeKnop">Nieuwe ronde</button>
+          <button id="nieuwSpelKnop">Nieuw spel</button>
+        </div>
+      </div>
+
+      <button id="scorebordKnop">📊 Scorebord</button>
+
+      <!-- Totaalscorebord: inline blok, geen overlay -->
+      <div id="scorebordBlok" style="display: none">
+        <h2>Totaalscores</h2>
+        <table id="totaalScorebord">
+          <thead>
+            <tr>
+              <th>Speler</th>
+              <th>😵 Verloren</th>
+              <th>🍺 Slokken</th>
+              <th>🌮 Mexicanen</th>
+            </tr>
+          </thead>
+          <!-- rijen worden door JS gevuld -->
+          <tbody id="totaalScorebordBody"></tbody>
+        </table>
+        <button id="scorebordSluitKnop">Sluiten</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
